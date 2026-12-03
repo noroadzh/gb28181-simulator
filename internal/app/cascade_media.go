@@ -83,8 +83,18 @@ func (t *mediaRelayTable) snapshot(id model.NodeID) []*relayCall {
 		if id.String() != "" && call.nodeID != id {
 			continue
 		}
-		cp := *call
-		out = append(out, &cp)
+		// Copy field by field: relayCall holds a sync.Once (go vet copylocks),
+		// and the snapshot only needs the read-only view fields.
+		out = append(out, &relayCall{
+			upstreamCallID:   call.upstreamCallID,
+			downstreamCallID: call.downstreamCallID,
+			upstreamPeer:     call.upstreamPeer,
+			channelID:        call.channelID,
+			nodeID:           call.nodeID,
+			transport:        call.transport,
+			localPort:        call.localPort,
+			startedAt:        call.startedAt,
+		})
 	}
 	return out
 }

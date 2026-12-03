@@ -225,7 +225,26 @@ func TestRebuildRelayResponse_GoldenWire(t *testing.T) {
 		"Content-Type: Application/MANSCDP+XML\r\n" +
 		"\r\n" +
 		"<Response/>"
-	if got := renderWire(out); got != want {
+	// buildResponse stamps a live Date (GB/T 28181 network timing): check it
+	// parses, then compare everything else byte for byte.
+	date, ok := out.Header("Date")
+	if !ok {
+		t.Fatal("rebuilt response carries no Date header")
+	}
+	if _, err := time.Parse("Mon, 02 Jan 2006 15:04:05 GMT", date.Value()); err != nil {
+		t.Fatalf("Date %q: %v", date.Value(), err)
+	}
+	var noDate []model.Header
+	for _, h := range out.Headers() {
+		if !strings.EqualFold(h.Name(), "Date") {
+			noDate = append(noDate, h)
+		}
+	}
+	stripped, err := rebuildMessage(out, noDate)
+	if err != nil {
+		t.Fatalf("rebuildMessage: %v", err)
+	}
+	if got := renderWire(stripped); got != want {
 		t.Fatalf("rebuilt response wire mismatch:\n got: %q\nwant: %q", got, want)
 	}
 }

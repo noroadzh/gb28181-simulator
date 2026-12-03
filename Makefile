@@ -43,12 +43,12 @@ run: web
 	CGO_ENABLED=0 go run ./cmd/gb28181-simulator
 
 test:
-	CGO_ENABLED=0 go test -race -cover ./...
+	CGO_ENABLED=1 go test -race -cover ./...
 
 # Fast subset: SIP / SDP / Digest only. Skips the webui/storage/api test
 # packages which include slow end-to-end loops. Used as a quick feedback loop.
 sip-test:
-	CGO_ENABLED=0 go test -race -count=1 -timeout=60s \
+	CGO_ENABLED=1 go test -race -count=1 -timeout=60s \
 		./internal/adapter/sip/... ./internal/adapter/sdp/... ./internal/adapter/auth/... ./internal/sipprobe/...
 
 # End-to-end smoke: two sipprobe processes talk to each other.
