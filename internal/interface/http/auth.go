@@ -21,8 +21,8 @@ import (
 const sessionCookieName = "gbsim_sid"
 
 type sessionEntry struct {
-	user string
-	expires  time.Time
+	user    string
+	expires time.Time
 }
 
 // sessionStore holds in-memory login sessions for one process.

@@ -122,17 +122,17 @@ func mkPlatformNode(t *testing.T, id string, allowNoAuth bool) model.StoredNode 
 		t.Fatalf("NewPlatformServingWithNoAuth: %v", err)
 	}
 	return model.StoredNode{
-		ID:                   mustNodeID(t, id),
-		Kind:                 model.NodeKindPlatformSmall,
-		Domain:               "34020000",
-		Addr:                 "10.96.1.130:5060",
-		Vendor:               "acme",
-		CascadeParent:        "34020000001320000001",
-		CascadeChildren:      []string{"34020000001320000004"},
-		Registration:         mustRegistration(t, allowNoAuth),
-		HasRegistration:      true,
-		Platform:             plat,
-		HasPlatform:          true,
+		ID:                    mustNodeID(t, id),
+		Kind:                  model.NodeKindPlatformSmall,
+		Domain:                "34020000",
+		Addr:                  "10.96.1.130:5060",
+		Vendor:                "acme",
+		CascadeParent:         "34020000001320000001",
+		CascadeChildren:       []string{"34020000001320000004"},
+		Registration:          mustRegistration(t, allowNoAuth),
+		HasRegistration:       true,
+		Platform:              plat,
+		HasPlatform:           true,
 		CatalogPollIntervalMs: 60000,
 	}
 }
@@ -410,7 +410,7 @@ func TestUpdateNode_ReplacesChildren(t *testing.T) {
 	updated := in
 	updated.Addr = "10.96.1.131:5060"
 	updated.Registration = mustRegistration(t, false) // password now "secret-pw"
-	updated.HasRegistration = true // keep registration, just rewrite it
+	updated.HasRegistration = true                    // keep registration, just rewrite it
 	updated.CatalogPollIntervalMs = 120000
 
 	if err := s.UpdateNode(ctx, in.ID, updated); err != nil {

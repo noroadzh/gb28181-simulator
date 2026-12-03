@@ -156,7 +156,7 @@ func appliedMigrations(db *sql.DB) (map[string]bool, error) {
 	if err != nil {
 		return nil, fmt.Errorf("storage: read schema_meta: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	out := make(map[string]bool)
 	for rows.Next() {
 		var v string

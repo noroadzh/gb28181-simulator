@@ -12,15 +12,6 @@ const (
 	flvTagTypeScript = 18
 )
 
-// FLV video frame types.
-const (
-	flvFrameKey       = 1 // keyframe (IDR)
-	flvFrameInter     = 2 // inter frame
-	flvFrameDispo     = 3 // disposable inter (deprecated)
-	flvFrameGenKey    = 4 // generated keyframe
-	flvFrameVideoInfo = 5
-)
-
 // FLV AVC/HEVC packet types.
 const (
 	flvAVCSequenceHeader       = 0 // AVC sequence header (SPS/PPS)

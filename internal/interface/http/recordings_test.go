@@ -85,7 +85,7 @@ func newRecordingServer(t *testing.T, view httpapi.ChannelView, fs httpapi.Strea
 
 func testRecording(t *testing.T, nodeID model.NodeID) port.Recording {
 	t.Helper()
-	start := time.Date(2026, 10, 27, 10, 0, 0, 0, time.Local)
+	start := time.Date(2026, 10, 27, 10, 0, 0, 0, time.FixedZone("CST", 8*3600))
 	return port.Recording{
 		ID: "rec-1", NodeID: nodeID, ChannelID: "ch-1",
 		Start: start, End: start.Add(time.Minute), Size: 2048,

@@ -89,10 +89,6 @@ type stubReadCloser struct {
 	buf bytes.Reader
 }
 
-func newStubReadCloser(payload []byte, ctx context.Context) *stubReadCloser {
-	return &stubReadCloser{src: &stubSource{payload: payload}, ctx: ctx, buf: *bytes.NewReader(payload)}
-}
-
 func (r *stubReadCloser) Read(p []byte) (int, error) {
 	if err := r.ctx.Err(); err != nil {
 		return 0, err

@@ -119,7 +119,7 @@ func (s *Store) ListAccounts(nodeID model.NodeID) ([]port.AccountInfo, error) {
 	if err != nil {
 		return nil, fmt.Errorf("accountsql: list accounts for node %s: %w", nodeID, err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	out := []port.AccountInfo{}
 	for rows.Next() {
 		var info port.AccountInfo

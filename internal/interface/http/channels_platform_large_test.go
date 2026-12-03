@@ -81,15 +81,6 @@ func (s *dynamicChannelStore) add(nodeID, channelID, name, parentID string, stat
 	return ch, nil
 }
 
-func (s *dynamicChannelStore) addAutoID(nodeID, name, parentID string, status model.ChannelStatus) (model.Channel, error) {
-	s.mu.Lock()
-	s.seq[nodeID]++
-	seq := s.seq[nodeID]
-	s.mu.Unlock()
-	id := nodeID + "_" + itoa(seq)
-	return s.add(nodeID, id, name, parentID, status)
-}
-
 func (s *dynamicChannelStore) remove(nodeID, channelID string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -119,22 +110,6 @@ var (
 type errString string
 
 func (e errString) Error() string { return string(e) }
-
-// itoa avoids pulling strconv into a test helper.  Sequence numbers are
-// small enough for the simple loop.
-func itoa(n int) string {
-	if n == 0 {
-		return "0"
-	}
-	var buf [20]byte
-	i := len(buf)
-	for n > 0 {
-		i--
-		buf[i] = byte('0' + n%10)
-		n /= 10
-	}
-	return string(buf[i:])
-}
 
 // TestHTTPChannelAdd_PlatformLarge_AutoID verifies spec "通道 ID 生成格式必须
 // 符合 20 位纯数字规范" — id 留空 → 自动生成 20 位 GB/T 28181 编码。
@@ -454,7 +429,7 @@ func TestHTTPChannelRemove_PlatformLarge(t *testing.T) {
 	if err != nil {
 		t.Fatalf("DELETE: %v", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusNoContent {
 		t.Fatalf("DELETE status = %d, want 204", resp.StatusCode)
 	}
@@ -475,7 +450,7 @@ func TestHTTPChannelDetail_MediaFallback_NodeLevelOnly(t *testing.T) {
 	profile.SetMediaConfig(model.MediaConfig{Kind: model.SourceKindSynthetic, FPS: 25})
 	view.put(node.WithProfile(profile))
 	store := newDynamicChannelStore()
-	store.add(platformLargeNodeID, "34020000130000000001", "prod-cam", "", model.ChannelStatusOnline)
+	_, _ = store.add(platformLargeNodeID, "34020000130000000001", "prod-cam", "", model.ChannelStatusOnline)
 	nodeView := autoIDNodeView{view: view, store: store}
 	channelsView := autoIDChannelView{view: view, store: store}
 	srv := httpapi.NewServer(platformconfig.Config{}, logging.NewHub(4), httpapi.Version{Version: "x"},
@@ -513,7 +488,7 @@ func TestHTTPChannelList_MediaFallback_NodeLevelOnly(t *testing.T) {
 	view.put(node.WithProfile(profile))
 	store := newDynamicChannelStore()
 	for _, id := range []string{"34020000130000000001", "34020000130000000002"} {
-		store.add(platformLargeNodeID, id, id, "", model.ChannelStatusOnline)
+		_, _ = store.add(platformLargeNodeID, id, id, "", model.ChannelStatusOnline)
 	}
 	nodeView := autoIDNodeView{view: view, store: store}
 	channelsView := autoIDChannelView{view: view, store: store}
@@ -561,7 +536,7 @@ func TestHTTPChannelDetail_MediaPriority_ChannelLevelWins(t *testing.T) {
 		model.MediaConfig{Kind: model.SourceKindFile, Path: "/data/v.mp4"})
 	view.put(node.WithProfile(profile))
 	store := newDynamicChannelStore()
-	store.add(platformLargeNodeID, "34020000130000000001", "prod-cam", "", model.ChannelStatusOnline)
+	_, _ = store.add(platformLargeNodeID, "34020000130000000001", "prod-cam", "", model.ChannelStatusOnline)
 	nodeView := autoIDNodeView{view: view, store: store}
 	channelsView := autoIDChannelView{view: view, store: store}
 	srv := httpapi.NewServer(platformconfig.Config{}, logging.NewHub(4), httpapi.Version{Version: "x"},
@@ -596,7 +571,7 @@ func TestHTTPChannelDetail_MediaNeitherLevel(t *testing.T) {
 	view := newFakeNodeView()
 	view.seed(t, platformLargeNodeID, "127.0.0.1:15060", model.StatusOnline)
 	store := newDynamicChannelStore()
-	store.add(platformLargeNodeID, "34020000130000000001", "prod-cam", "", model.ChannelStatusOnline)
+	_, _ = store.add(platformLargeNodeID, "34020000130000000001", "prod-cam", "", model.ChannelStatusOnline)
 	nodeView := autoIDNodeView{view: view, store: store}
 	channelsView := autoIDChannelView{view: view, store: store}
 	srv := httpapi.NewServer(platformconfig.Config{}, logging.NewHub(4), httpapi.Version{Version: "x"},
@@ -657,16 +632,6 @@ func TestHTTPChannelList_PlatformLarge(t *testing.T) {
 	if len(channels) != 2 {
 		t.Fatalf("channels = %d, want 2 (body: %s)", len(channels), body)
 	}
-}
-
-// mustParseNodeID wraps model.ParseNodeID for test brevity.
-func mustParseNodeID(t *testing.T, raw string) model.NodeID {
-	t.Helper()
-	id, err := model.ParseNodeID(raw)
-	if err != nil {
-		t.Fatalf("ParseNodeID(%q): %v", raw, err)
-	}
-	return id
 }
 
 func (a autoIDChannelView) SubscribeTalkAudio(_ context.Context, _ model.NodeID, _, _ string) (<-chan []byte, func(), error) {

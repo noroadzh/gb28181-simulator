@@ -95,6 +95,9 @@ func TestTalkAudio_UnknownSessionIs404(t *testing.T) {
 	wsURL := "ws" + strings.TrimPrefix(ts.URL, "http") +
 		"/v1/nodes/" + node.ID().String() + "/channels/ch-1/talk/audio?session=nope"
 	_, resp, err := websocket.DefaultDialer.Dial(wsURL, nil)
+	if resp != nil {
+		defer func() { _ = resp.Body.Close() }()
+	}
 	if err == nil {
 		t.Fatal("dialling an unknown talk session succeeded")
 	}

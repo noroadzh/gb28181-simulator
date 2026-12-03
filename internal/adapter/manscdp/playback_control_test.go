@@ -54,11 +54,10 @@ func TestDecodePlaybackControl_Golden(t *testing.T) {
 }
 
 func TestMarshalPlaybackControl_RequiresDeviceAndCommand(t *testing.T) {
-	ctrl, err := model.NewPlaybackControl("34020000001310000001", "Play", "ch-1", "", "", 9)
-	if err != nil {
+	if _, err := model.NewPlaybackControl("34020000001310000001", "Play", "ch-1", "", "", 9); err != nil {
 		t.Fatalf("NewPlaybackControl: %v", err)
 	}
-	ctrl = model.PlaybackControl{}
+	ctrl := model.PlaybackControl{}
 	if _, err := NewMANSCDPCodec().MarshalPlaybackControl(ctrl, ""); err == nil {
 		t.Error("accepted a playback control without a device id")
 	}

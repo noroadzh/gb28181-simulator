@@ -45,13 +45,13 @@ func TestMulticodecPSRoundTrip(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Open(%s): %v", tc.path, err)
 			}
-			defer f.Close()
+			defer func() { _ = f.Close() }()
 
 			demuxer, err := media.NewMP4Demuxer(f)
 			if err != nil {
 				t.Fatalf("NewMP4Demuxer rejected %s: %v", tc.name, err)
 			}
-			defer demuxer.Close()
+			defer func() { _ = demuxer.Close() }()
 
 			var framer port.ESFrameReader = demuxer
 
@@ -84,13 +84,13 @@ func TestParsePSHEVCSource(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open: %v", err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	demuxer, err := media.NewMP4Demuxer(f)
 	if err != nil {
 		t.Fatalf("NewMP4Demuxer: %v", err)
 	}
-	defer demuxer.Close()
+	defer func() { _ = demuxer.Close() }()
 
 	var framer port.ESFrameReader = demuxer
 
@@ -127,13 +127,13 @@ func TestParsePSMPEG4Source(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open: %v", err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	demuxer, err := media.NewMP4Demuxer(f)
 	if err != nil {
 		t.Fatalf("NewMP4Demuxer must accept mp4v, got: %v", err)
 	}
-	defer demuxer.Close()
+	defer func() { _ = demuxer.Close() }()
 
 	var framer port.ESFrameReader = demuxer
 
@@ -143,7 +143,7 @@ func TestParsePSMPEG4Source(t *testing.T) {
 		t.Fatalf("ReadFrame: %v", err)
 	}
 	if len(frame.Payload) < 4 || frame.Payload[0] != 0x00 || frame.Payload[1] != 0x00 ||
-		(frame.Payload[2] != 0x01 && !(frame.Payload[2] == 0x00 && frame.Payload[3] == 0x01)) {
+		(frame.Payload[2] != 0x01 && (frame.Payload[2] != 0x00 || frame.Payload[3] != 0x01)) {
 		t.Fatalf("first frame does not start with an Annex-B start code: % x", frame.Payload[:min(8, len(frame.Payload))])
 	}
 

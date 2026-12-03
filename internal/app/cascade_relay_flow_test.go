@@ -131,12 +131,6 @@ func (h *relayHarness) waited(t *testing.T, pred func(model.Message, string) boo
 	return model.Message{}, ""
 }
 
-func (h *relayHarness) deliveries() int {
-	h.tr.mu.Lock()
-	defer h.tr.mu.Unlock()
-	return len(h.tr.sent)
-}
-
 // Task 2.1: a request for a cascade child is delivered to that child, not
 // answered locally and not sent back to the requester.
 func TestRelay_ForwardsToCascadeChild(t *testing.T) {

@@ -93,7 +93,7 @@ func (s *Store) ListNodes(ctx context.Context) ([]model.StoredNode, error) {
 	if err != nil {
 		return nil, fmt.Errorf("nodesql: list nodes: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	out := make([]model.StoredNode, 0, 8)
 	// Drain and close the nodes cursor before hydrating: Bootstrap caps
 	// the pool at one connection, so a nested query (hydrate ->

@@ -74,15 +74,18 @@ func (s *Server) handleMediaUpload(c echo.Context) error {
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, errorBody{Error: "failed to open uploaded file"})
 	}
-	defer src.Close()
+	defer func() { _ = src.Close() }()
 
 	dst, err := os.OpenFile(targetPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, errorBody{Error: "failed to create target file"})
 	}
-	defer dst.Close()
+	defer func() { _ = dst.Close() }()
 
 	if _, err := dst.ReadFrom(src); err != nil {
+		return c.JSON(http.StatusInternalServerError, errorBody{Error: "failed to save file"})
+	}
+	if err := dst.Close(); err != nil {
 		return c.JSON(http.StatusInternalServerError, errorBody{Error: "failed to save file"})
 	}
 

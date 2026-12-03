@@ -1517,7 +1517,7 @@ func TestAcceptor_InviteWithMediaConfigCreatesOutboundPipeline(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListenUDP: %v", err)
 	}
-	defer ln.Close()
+	defer func() { _ = ln.Close() }()
 	_ = ln.SetReadDeadline(time.Now().Add(3 * time.Second))
 	localPort := ln.LocalAddr().(*net.UDPAddr).Port
 

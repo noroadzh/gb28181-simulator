@@ -27,7 +27,6 @@ func deviceInvite(t *testing.T, deviceID model.NodeID, callID, sdp string) model
 }
 
 const audioOfferSDP = "v=0\r\nc=IN IP4 127.0.0.1\r\nt=0 0\r\nm=audio 4000 RTP/AVP 0\r\na=rtpmap:0 PCMU/8000\r\n"
-const videoOfferSDP = "v=0\r\nc=IN IP4 127.0.0.1\r\nt=0 0\r\nm=video 4002 RTP/AVP 96\r\n"
 
 // Task 1.1: the device answers a talk INVITE with its own RTP port in the
 // answer — echoing the offer's port would point both sides at one socket.

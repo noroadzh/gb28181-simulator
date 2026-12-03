@@ -77,9 +77,14 @@ func TestTalk_AudioSessionOverWebSocket(t *testing.T) {
 	// An unknown session is refused before the upgrade.
 	badURL := "ws" + strings.TrimPrefix(proc.baseURL, "http") +
 		"/v1/nodes/" + e2eDeviceID + "/channels/" + channelID + "/talk/audio?session=nope"
-	if _, badResp, err := websocket.DefaultDialer.Dial(badURL, nil); err == nil {
+	_, badResp, err := websocket.DefaultDialer.Dial(badURL, nil)
+	if badResp != nil {
+		_ = badResp.Body.Close()
+	}
+	if err == nil {
 		t.Fatal("dialling an unknown talk session succeeded")
-	} else if badResp == nil || badResp.StatusCode != http.StatusNotFound {
+	}
+	if badResp == nil || badResp.StatusCode != http.StatusNotFound {
 		t.Fatalf("unknown session status = %v, want 404", badResp)
 	}
 

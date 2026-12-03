@@ -177,7 +177,7 @@ func emitRegistrationRow(nodeID string, r *platformconfig.NodeRegistrationConfig
 }
 
 // emitPlatformRow writes the node_platforms row. A nil Realm pointer means
-// "challenge in the node's home domain", which the schema spells as ''.
+// "challenge in the node's home domain", which the schema spells as ”.
 // The expires triple goes through model.NewExpiresPolicy, so a YAML window
 // that the runtime would reject — min above default, default above max —
 // stops the migration here rather than surfacing as a node that cannot

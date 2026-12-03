@@ -11,15 +11,15 @@ import (
 // surface: PTZ pose, iris, preset, recording flag, and I-frame requests.
 // It is process memory only — restarts clear it.
 type DeviceControlState struct {
-	Pan           float64
-	Tilt          float64
-	Zoom          float64
-	Moving        string // last non-stop direction, empty when stopped
-	Iris          int    // relative open-ness; irisin ++, irisout --
-	PresetID      int
-	Recording     bool
-	IFrameCount   int
-	LastIFrameAt  time.Time
+	Pan          float64
+	Tilt         float64
+	Zoom         float64
+	Moving       string // last non-stop direction, empty when stopped
+	Iris         int    // relative open-ness; irisin ++, irisout --
+	PresetID     int
+	Recording    bool
+	IFrameCount  int
+	LastIFrameAt time.Time
 }
 
 func (a *Acceptor) ensureControlState() {

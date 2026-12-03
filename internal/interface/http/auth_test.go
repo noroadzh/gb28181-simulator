@@ -37,7 +37,7 @@ func TestAuth_DisabledLeavesAPIOpen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("status = %d, want 200", resp.StatusCode)
 	}
@@ -49,7 +49,7 @@ func TestAuth_RequiresLogin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusUnauthorized {
 		t.Fatalf("status = %d, want 401", resp.StatusCode)
 	}
@@ -59,7 +59,7 @@ func TestAuth_RequiresLogin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer hz.Body.Close()
+	defer func() { _ = hz.Body.Close() }()
 	if hz.StatusCode != http.StatusOK {
 		t.Fatalf("healthz = %d", hz.StatusCode)
 	}
@@ -74,7 +74,7 @@ func TestAuth_LoginCookieUnlocksAPI(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer bad.Body.Close()
+	defer func() { _ = bad.Body.Close() }()
 	if bad.StatusCode != http.StatusUnauthorized {
 		t.Fatalf("bad login = %d", bad.StatusCode)
 	}
@@ -84,7 +84,7 @@ func TestAuth_LoginCookieUnlocksAPI(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer login.Body.Close()
+	defer func() { _ = login.Body.Close() }()
 	if login.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(login.Body)
 		t.Fatalf("login = %d (%s)", login.StatusCode, body)
@@ -112,7 +112,7 @@ func TestAuth_LoginCookieUnlocksAPI(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer okResp.Body.Close()
+	defer func() { _ = okResp.Body.Close() }()
 	if okResp.StatusCode != http.StatusOK {
 		t.Fatalf("authed nodes = %d", okResp.StatusCode)
 	}
@@ -123,7 +123,7 @@ func TestAuth_LoginCookieUnlocksAPI(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer br.Body.Close()
+	defer func() { _ = br.Body.Close() }()
 	if br.StatusCode != http.StatusOK {
 		t.Fatalf("bearer version = %d", br.StatusCode)
 	}
@@ -134,7 +134,7 @@ func TestAuth_LoginCookieUnlocksAPI(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer lo.Body.Close()
+	defer func() { _ = lo.Body.Close() }()
 
 	again, _ := http.NewRequest(http.MethodGet, ts.URL+"/v1/nodes", nil)
 	again.AddCookie(&http.Cookie{Name: "gbsim_sid", Value: cookie})
@@ -142,7 +142,7 @@ func TestAuth_LoginCookieUnlocksAPI(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer denied.Body.Close()
+	defer func() { _ = denied.Body.Close() }()
 	if denied.StatusCode != http.StatusUnauthorized {
 		t.Fatalf("after logout = %d, want 401", denied.StatusCode)
 	}

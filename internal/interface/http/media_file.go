@@ -73,7 +73,7 @@ func (s *Server) handleMediaFile(c echo.Context) error {
 	if err != nil {
 		return c.JSON(http.StatusNotFound, errorBody{Error: "media file not found"})
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	fi, err := f.Stat()
 	if err != nil || !fi.Mode().IsRegular() {

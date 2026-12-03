@@ -68,12 +68,6 @@ func (t *mediaRelayTable) take(callID string) *relayCall {
 	return call
 }
 
-func (t *mediaRelayTable) size() int {
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	return len(t.calls)
-}
-
 // snapshot copies active calls for one node (or all nodes when id is empty).
 func (t *mediaRelayTable) snapshot(id model.NodeID) []*relayCall {
 	t.mu.Lock()

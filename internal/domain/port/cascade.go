@@ -3,6 +3,7 @@ package port
 
 import (
 	"errors"
+
 	"github.com/noroadzh/gb28181-simulator/internal/domain/model"
 )
 

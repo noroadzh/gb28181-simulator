@@ -52,7 +52,7 @@ func (s *Store) RemoveChannel(ctx context.Context, nodeID model.NodeID, channelI
 	if err != nil {
 		return fmt.Errorf("channelsql: remove channel %s on node %s: %w", channelID, nodeID, err)
 	}
-	defer tx.Rollback() // no-op when already committed
+	defer func() { _ = tx.Rollback() }() // no-op when already committed
 
 	if _, err := tx.ExecContext(ctx,
 		`DELETE FROM channel_media WHERE node_id=? AND channel_id=?`,
@@ -80,7 +80,7 @@ func (s *Store) ListChannels(ctx context.Context, nodeID model.NodeID) ([]model.
 	if err != nil {
 		return nil, fmt.Errorf("channelsql: list channels for node %s: %w", nodeID, err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	var out []model.Channel
 	for rows.Next() {
@@ -146,7 +146,7 @@ func (s *Store) ListChannelMedia(ctx context.Context, nodeID model.NodeID) ([]po
 	if err != nil {
 		return nil, fmt.Errorf("channelsql: list channel media for node %s: %w", nodeID, err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	var out []port.PersistedChannelMedia
 	for rows.Next() {

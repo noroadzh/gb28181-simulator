@@ -15,8 +15,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/labstack/echo/v4"
 	gws "github.com/gorilla/websocket"
+	"github.com/labstack/echo/v4"
 )
 
 // nodeStreamPingInterval bounds how long a silent connection may sit idle
